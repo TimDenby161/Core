@@ -87,8 +87,12 @@ public sealed partial class AuthClient(HttpClient http, SiteEnvironment env)
         SessionCall(HttpMethod.Post, Auth("token?grant_type=password"), new { email, password, gotrue_meta_security = Captcha(captcha) });
 
     // (a session at once where the project doesn't ask for the email to be confirmed; none where it does)
-    public Task<AuthAnswer> SignUp(string email, string password, string? captcha, string redirectTo) =>
-        SessionCall(HttpMethod.Post, Auth($"signup?redirect_to={Uri.EscapeDataString(redirectTo)}"), new { email, password, gotrue_meta_security = Captcha(captcha) });
+    // data: the site's own details kept with the new account (Supabase's user metadata), such as the
+    // boxes ticked on the sign-up form; left out of the request when there are none
+    public Task<AuthAnswer> SignUp(string email, string password, string? captcha, string redirectTo, object? data = null) =>
+        SessionCall(HttpMethod.Post, Auth($"signup?redirect_to={Uri.EscapeDataString(redirectTo)}"),
+            data is null ? new { email, password, gotrue_meta_security = Captcha(captcha) }
+                         : new { email, password, data, gotrue_meta_security = Captcha(captcha) });
 
     public async Task<AuthAnswer> Recover(string email, string? captcha, string redirectTo)
     {
@@ -122,6 +126,14 @@ public sealed partial class AuthClient(HttpClient http, SiteEnvironment env)
             return (u?.Id is { Length: > 0 } id ? new(id, u.Email ?? "") : null, false);
         }
         catch (JsonException) { return (null, false); }
+    }
+
+    // Changes the site's own details kept with the signed-in account (Supabase's user metadata): the
+    // names given are replaced, a name given as null is let go, the rest are kept
+    public async Task<AuthAnswer> UpdateData(string token, object data)
+    {
+        var r = await Send(HttpMethod.Put, Auth("user"), new { data }, token);
+        return r is null ? new(null, null, 0, true) : (int)r.Value.Status >= 300 ? Failed(r.Value) : new(null, null);
     }
 
     public async Task<AuthAnswer> UpdatePassword(string token, string password)

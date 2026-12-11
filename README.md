@@ -21,4 +21,4 @@ app.MapVersion(site, env, builder.Configuration["COMMIT"]);
 app.MapRobots(env);
 ```
 
-`dotnet test` (39 tests; CI runs them on every push).
+`dotnet test` (43 tests; CI runs them on every push).

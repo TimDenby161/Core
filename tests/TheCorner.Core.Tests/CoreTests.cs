@@ -386,6 +386,53 @@ public class AuthTests
         Assert.Contains("code_challenge_method=s256", url1);
     }
 
+    // Supabase Auth, played by the test, keeping each request's body
+    static (AuthClient Auth, List<(string Path, string Body)> Sent) Recording(HttpStatusCode status = HttpStatusCode.OK)
+    {
+        var sent = new List<(string, string)>();
+        var fake = new FakeAuth(r =>
+        {
+            sent.Add((r.RequestUri!.PathAndQuery, r.Content?.ReadAsStringAsync().Result ?? ""));
+            return FakeAuth.Json(status, status == HttpStatusCode.OK ? new { } : new { error_code = "bad" });
+        });
+        return (new AuthClient(new HttpClient(fake), Sites.WithAccounts.Production), sent);
+    }
+
+    [Fact]
+    public async Task Sign_up_without_details_sends_none()
+    {
+        var (auth, sent) = Recording();
+        await auth.SignUp("a@example.com", "pw", "cap", "https://example.com/");
+        var body = JsonDocument.Parse(sent.Single().Body).RootElement;
+        Assert.False(body.TryGetProperty("data", out _));
+        Assert.Equal("cap", body.GetProperty("gotrue_meta_security").GetProperty("captcha_token").GetString());
+    }
+
+    [Fact]
+    public async Task Sign_up_keeps_the_sites_details_with_the_account()
+    {
+        var (auth, sent) = Recording();
+        await auth.SignUp("a@example.com", "pw", null, "https://example.com/",
+            new { weekly_email = true, news_email = false, btm_draft = new Dictionary<string, int[]> { ["123"] = [2, 1] } });
+        var data = JsonDocument.Parse(sent.Single().Body).RootElement.GetProperty("data");
+        Assert.True(data.GetProperty("weekly_email").GetBoolean());
+        Assert.False(data.GetProperty("news_email").GetBoolean());
+        Assert.Equal(2, data.GetProperty("btm_draft").GetProperty("123")[0].GetInt32());
+    }
+
+    [Fact]
+    public async Task Updating_details_can_let_one_go()
+    {
+        var (auth, sent) = Recording();
+        var a = await auth.UpdateData("token", new { btm_draft = (object?)null });
+        Assert.True(a.Ok);
+        Assert.Equal("/auth/v1/user", sent.Single().Path);
+        var data = JsonDocument.Parse(sent.Single().Body).RootElement.GetProperty("data");
+        Assert.Equal(JsonValueKind.Null, data.GetProperty("btm_draft").ValueKind);
+        var (refused, _) = Recording(HttpStatusCode.BadRequest);
+        Assert.Equal("bad", (await refused.UpdateData("token", new { x = 1 })).Code);
+    }
+
     [Fact]
     public void A_site_without_accounts_has_no_sign_in_service()
     {
