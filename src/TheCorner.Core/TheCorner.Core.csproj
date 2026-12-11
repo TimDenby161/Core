@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="TheCorner.Web.Tests" />
+    <InternalsVisibleTo Include="TheCorner.Core.Tests" />
   </ItemGroup>
 
 </Project>

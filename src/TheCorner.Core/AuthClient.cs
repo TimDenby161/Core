@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-namespace TheCorner.Web;
+namespace TheCorner.Core;
 
 // A signed-in visitor's session with Supabase Auth: the access token the database checks on every
 // request it is sent with, the refresh token that gets a new one, and when the access token runs out

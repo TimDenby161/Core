@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 
-namespace TheCorner.Web;
+namespace TheCorner.Core;
 
 public static class Endpoints
 {

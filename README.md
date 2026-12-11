@@ -1,4 +1,4 @@
-# TheCorner.Web
+# Core (TheCorner.Core)
 
 The security core shared by The Corner's .NET sites (The Corner World, The Corner TT; The Corner FC
 later), taken from TheCornerFC's `site/` and made site-neutral. Each site adds it as a git

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace TheCorner.Web;
+namespace TheCorner.Core;
 
 // Who is asking: signed in or not. The token is what the database checks for itself on every
 // request it is sent with, so nothing here decides what a visitor may see.

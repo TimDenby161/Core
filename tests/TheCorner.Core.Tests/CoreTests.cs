@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 
-namespace TheCorner.Web.Tests;
+namespace TheCorner.Core.Tests;
 
 // A site with accounts (as TT will be) and one without and allowing nothing outside (as World is)
 static class Sites

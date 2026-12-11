@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\TheCorner.Web\TheCorner.Web.csproj" />
+    <ProjectReference Include="..\..\src\TheCorner.Core\TheCorner.Core.csproj" />
   </ItemGroup>
 
 </Project>

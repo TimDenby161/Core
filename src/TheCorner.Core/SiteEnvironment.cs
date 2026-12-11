@@ -1,4 +1,4 @@
-namespace TheCorner.Web;
+namespace TheCorner.Core;
 
 // One copy of a site: production or staging, its address, and (where it has accounts) the Supabase
 // project it signs people in with. Nothing here is secret: a project's id and publishable key only

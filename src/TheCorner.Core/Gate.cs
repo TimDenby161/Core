@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
-namespace TheCorner.Web;
+namespace TheCorner.Core;
 
 // What every request passes through first (from TheCornerFC's Site/Gate.cs, made site-neutral).
 public static class Gate
